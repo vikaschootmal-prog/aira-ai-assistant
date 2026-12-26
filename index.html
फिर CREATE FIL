@@ -129,3 +129,22 @@ function speak() {
 
 </body>
 </html>
+<div id="airaVoice">
+  <h2>🎙️ Aira Voice Assistant</h2>
+  <button onclick="startAira()">🎤 Aira से बात करो</button>
+  <p id="airaReply">नमस्ते! मैं Aira हूँ।</p>
+</div>
+
+<script>
+function startAira() {
+  const recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+  recognition.lang = "hi-IN";
+
+  recognition.onresult = function(event) {
+    let text = event.results[0][0].transcript;
+    document.getElementById("airaReply").innerText = "तुमने कहा: " + text;
+  };
+
+  recognition.start();
+}
+</script>
