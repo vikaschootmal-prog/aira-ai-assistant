@@ -7,144 +7,180 @@
 <title>Aira AI Assistant</title>
 
 <style>
-* {
-  box-sizing: border-box;
+*{box-sizing:border-box}
+body{
+ margin:0;background:#080d1b;color:white;
+ font-family:Arial,sans-serif;
 }
-
-body {
-  margin: 0;
-  font-family: Arial, sans-serif;
-  background: #080d1b;
-  color: white;
-  text-align: center;
+header{
+ padding:20px;text-align:center;
+ font-size:25px;font-weight:bold;
+ color:#54ddff;background:#111a30;
 }
-
-header {
-  padding: 25px;
-  background: #111a30;
-  font-size: 25px;
-  font-weight: bold;
-  color: #58d8ff;
+main{max-width:600px;margin:auto;padding:20px}
+.robot{
+ text-align:center;font-size:85px;
+ margin:25px 0 10px;
 }
-
-.robot {
-  font-size: 90px;
-  margin-top: 35px;
+h2{text-align:center;color:#54ddff}
+p{text-align:center;color:#b9c5d9}
+.status{
+ text-align:center;color:#50ffb0;
+ font-size:14px;margin:15px;
 }
-
-h2 {
-  color: #58d8ff;
+.chat{
+ background:#111a30;border-radius:20px;
+ padding:20px;margin-top:25px;
 }
-
-p {
-  color: #b9c5d9;
+#messages{
+ min-height:100px;max-height:300px;
+ overflow:auto;
 }
-
-button {
-  padding: 15px 25px;
-  margin: 10px;
-  border: none;
-  border-radius: 30px;
-  background: #16a9ed;
-  color: white;
-  font-size: 17px;
+.msg{
+ padding:12px;margin:10px 0;
+ background:#202c45;border-radius:12px;
+ overflow-wrap:anywhere;
 }
-
-.chat {
-  margin: 25px 15px;
-  padding: 20px;
-  background: #111a30;
-  border-radius: 20px;
+input{
+ width:100%;padding:15px;
+ border-radius:15px;border:1px solid #34445e;
+ background:#080d1b;color:white;
+ font-size:16px;margin:10px 0;
 }
-
-input {
-  width: 90%;
-  padding: 15px;
-  border-radius: 20px;
-  border: none;
-  font-size: 16px;
-  margin-top: 15px;
+button{
+ border:0;border-radius:25px;
+ padding:14px 20px;margin:5px;
+ background:#16a9ed;color:white;
+ font-size:16px;cursor:pointer;
 }
+.buttons{text-align:center}
+footer{text-align:center;color:#7788a5;padding:25px}
 </style>
 </head>
 
 <body>
-
 <header>🤖 AIRA AI ASSISTANT</header>
 
+<main>
 <div class="robot">🤖</div>
-
 <h2>नमस्ते! मैं Aira हूँ</h2>
-
-<p>आपकी अपनी स्मार्ट AI Assistant</p>
-
-<button onclick="speak()">🔊 Aira से बात करें</button>
+<p>आपकी स्मार्ट हिंदी वॉइस असिस्टेंट</p>
+<div class="status" id="status">● Aira तैयार है</div>
 
 <div class="chat">
-  <h3>आप क्या पूछना चाहते हैं?</h3>
-
-  <input id="question" placeholder="यहाँ लिखें...">
-
-  <button onclick="ask()">पूछें</button>
-
-  <p id="answer">Aira आपकी मदद के लिए तैयार है।</p>
+<h3>💬 Aira से बात करें</h3>
+<div id="messages">
+<div class="msg">Aira: नमस्ते! बताइए, मैं आपकी क्या मदद करूँ?</div>
 </div>
 
+<input id="question" placeholder="यहाँ अपना सवाल लिखें..." />
+
+<div class="buttons">
+<button onclick="ask()">📩 भेजें</button>
+<button onclick="listen()">🎤 बोलें</button>
+<button onclick="stopVoice()">🔇 बंद करें</button>
+</div>
+</div>
+
+<footer>Aira AI Assistant · Android Friendly</footer>
+</main>
+
 <script>
-function ask() {
-  let q = document.getElementById("question").value;
-  let a = document.getElementById("answer");
+const input=document.getElementById("question");
+const messages=document.getElementById("messages");
+const status=document.getElementById("status");
 
-  if(q.trim() === "") {
-    a.innerText = "पहले कुछ लिखिए!";
-    return;
-  }
-
-  a.innerText = "आपने पूछा: " + q +
-  "\nAira अभी शुरुआती मोड में है।";
-
-  if("speechSynthesis" in window) {
-    let msg = new SpeechSynthesisUtterance(a.innerText);
-    msg.lang = "hi-IN";
-    speechSynthesis.speak(msg);
-  }
+function say(text){
+ if(!("speechSynthesis" in window))return;
+ speechSynthesis.cancel();
+ let speech=new SpeechSynthesisUtterance(text);
+ speech.lang="hi-IN";
+ speech.rate=1;
+ speechSynthesis.speak(speech);
 }
 
-function speak() {
-  if(!("webkitSpeechRecognition" in window)) {
-    alert("Voice सुविधा Chrome Browser में खोलकर आज़माएँ।");
-    return;
-  }
+function reply(q){
+ q=q.toLowerCase();
 
-  let r = new webkitSpeechRecognition();
-  r.lang = "hi-IN";
-  r.onresult = function(e) {
-    document.getElementById("question").value =
-    e.results[0][0].transcript;
-    ask();
-  };
-  r.start();
+ if(q.includes("नमस्ते")||q.includes("हेलो")||q.includes("hello"))
+ return "नमस्ते! मैं Aira हूँ। आप कैसे हैं?";
+
+ if(q.includes("नाम"))
+ return "मेरा नाम Aira AI Assistant है।";
+
+ if(q.includes("समय"))
+ return "समय देखने के लिए अपने मोबाइल की घड़ी खोलें।";
+
+ if(q.includes("तुम कौन"))
+ return "मैं आपकी Aira Assistant हूँ।";
+
+ if(q.includes("मदद"))
+ return "आप मुझसे सवाल पूछ सकते हैं या बोलकर कमांड दे सकते हैं।";
+
+ if(q.includes("youtube"))
+ return "YouTube खोलने के लिए अपने मोबाइल में YouTube ऐप पर जाएँ।";
+
+ if(q.includes("गूगल"))
+ return "Google खोलने के लिए नीचे दिए गए लिंक पर जाएँ।";
+
+ return "आपने पूछा: "+q+
+ "\nमैं अभी शुरुआती मोड में हूँ। असली AI जवाब देने के लिए मुझे AI सर्वर से जोड़ना होगा।";
 }
+
+function ask(){
+ let q=input.value.trim();
+ if(!q)return;
+
+ messages.innerHTML+=
+ '<div class="msg">आप: '+escapeHTML(q)+'</div>';
+
+ let a=reply(q);
+ messages.innerHTML+=
+ '<div class="msg">Aira: '+escapeHTML(a)+'</div>';
+
+ input.value="";
+ messages.scrollTop=messages.scrollHeight;
+ status.innerText="● Aira जवाब दे रही है";
+ say(a);
+}
+
+function escapeHTML(text){
+ return text.replace(/[&<>"']/g,function(c){
+ return {"&":"&amp;","<":"&lt;",">":"&gt;",
+ '"':"&quot;","'":"&#39;"}[c];
+ });
+}
+
+function listen(){
+ const SR=window.SpeechRecognition||
+ window.webkitSpeechRecognition;
+
+ if(!SR){
+ alert("Voice के लिए Chrome में खोलें।");
+ return;
+ }
+
+ const r=new SR();
+ r.lang="hi-IN";
+ r.onstart=()=>status.innerText="● सुन रही हूँ...";
+ r.onresult=e=>{
+ input.value=e.results[0][0].transcript;
+ ask();
+ };
+ r.onerror=()=>status.innerText="● फिर से बोलकर देखें";
+ r.onend=()=>status.innerText="● Aira तैयार है";
+ r.start();
+}
+
+function stopVoice(){
+ if("speechSynthesis" in window)
+ speechSynthesis.cancel();
+ status.innerText="● Aira तैयार है";
+}
+
+input.addEventListener("keydown",e=>{
+ if(e.key==="Enter")ask();
+});
 </script>
-
 </body>
 </html>
-<div id="airaVoice">
-  <h2>🎙️ Aira Voice Assistant</h2>
-  <button onclick="startAira()">🎤 Aira से बात करो</button>
-  <p id="airaReply">नमस्ते! मैं Aira हूँ।</p>
-</div>
-
-<script>
-function startAira() {
-  const recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
-  recognition.lang = "hi-IN";
-
-  recognition.onresult = function(event) {
-    let text = event.results[0][0].transcript;
-    document.getElementById("airaReply").innerText = "तुमने कहा: " + text;
-  };
-
-  recognition.start();
-}
-</script>
