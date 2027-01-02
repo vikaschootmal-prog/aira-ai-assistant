@@ -54,6 +54,30 @@ footer{text-align:center;color:#7788a5;padding:25px}
 <a href="https://calendar.google.com" style="color:white">📅 Calendar</a>
 </div>
 </section>
+<section class="chat">
+<h3>🎬 Aira YouTube AI Studio</h3>
+<p>अपनी AI कहानी से वीडियो बनाने की शुरुआत करें।</p>
+
+<button onclick="makeStory()">📖 AI कहानी बनाओ</button>
+<button onclick="makeVoice()">🎤 कहानी सुनाओ</button>
+
+<div id="storyResult" class="msg">आपकी कहानी यहाँ दिखाई देगी।</div>
+</section>
+
+<script>
+function makeStory(){
+const story = "एक रहस्यमयी गाँव में हर रात पुराने कुएँ से किसी बच्चे की आवाज़ आती थी। एक दिन आरव उस आवाज़ के पीछे गया। कुएँ के पास उसे सुनहरे निशान और एक पुराना खिलौना मिला। उसने खिलौना गाँव की एक बूढ़ी औरत के दरवाज़े पर रख दिया। औरत की आँखों में आँसू आ गए। वह खिलौना उसके खोए हुए बेटे की आखिरी निशानी था। उस रात के बाद कुएँ से आवाज़ आनी बंद हो गई।";
+document.getElementById("storyResult").textContent=story;
+}
+function makeVoice(){
+const story=document.getElementById("storyResult").textContent;
+if(!("speechSynthesis" in window)){alert("इस ब्राउज़र में आवाज़ उपलब्ध नहीं है।");return;}
+speechSynthesis.cancel();
+const voice=new SpeechSynthesisUtterance(story);
+voice.lang="hi-IN";
+speechSynthesis.speak(voice);
+}
+</script>
 <footer>Aira AI Assistant · Android Friendly</footer>
 </main>
 
